@@ -1,0 +1,1518 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <!-- 🚀 SOLUÇÃO ANTI-CACHE -->
+  <script>
+    if (localStorage.getItem('caderno_version') !== '2.0') {
+      localStorage.clear();
+      localStorage.setItem('caderno_version', '2.0');
+      location.reload(true);
+    }
+  </script>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <!-- 🚀 FIM DA SOLUÇÃO -->
+  
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>📚 Organizador Pessoal</title>
+  <style>
+    :root{
+      --blue:#0b63d6;
+      --light:#eaf3ff;
+      --muted:#6b7280;
+      --card:#ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+    body{
+      margin:0; 
+      background:linear-gradient(180deg,#eff6ff, #dbeafe);
+      color:#04263a;
+      padding:0;
+      overflow-x: hidden;
+    }
+    
+    /* LAYOUT PRINCIPAL MOBILE */
+    .app{
+      width:100%;
+      margin:0 auto;
+      padding:15px 10px;
+      min-height:100vh;
+    }
+    
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      margin-bottom:20px;
+      padding:0 5px;
+    }
+    
+    header h1{
+      margin:0;
+      font-size:22px;
+      color:var(--blue);
+      text-align:center;
+    }
+    
+    /* CARDS MOBILE */
+    .card{
+      background:var(--card);
+      border-radius:12px;
+      box-shadow:0 4px 12px rgba(9,30,66,0.1);
+      padding:15px;
+      margin-bottom:15px;
+      width:100%;
+    }
+    
+    /* BOTÕES MOBILE */
+    .btn{
+      background:var(--blue);
+      color:white;
+      padding:14px 20px;
+      border-radius:10px;
+      border:none;
+      cursor:pointer;
+      font-size:16px;
+      font-weight:600;
+      width:100%;
+      margin:5px 0;
+    }
+    
+    .btn.secondary{
+      background:transparent;
+      color:var(--blue);
+      border:2px solid var(--blue);
+    }
+    
+    /* ÁREAS DA VIDA - DRAG & DROP */
+    .area-item{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding:15px;
+      border-radius:12px;
+      border:1px solid #e6f0ff;
+      background:white;
+      margin-bottom:12px;
+      width:100%;
+      cursor:grab;
+      transition:all 0.2s ease;
+      touch-action:pan-y;
+      user-select:none;
+      -webkit-user-select:none;
+    }
+    
+    .area-item:active{
+      cursor:grabbing;
+      transform:scale(1.02);
+      box-shadow:0 6px 20px rgba(9,30,66,0.15);
+    }
+    
+    .area-item.dragging{
+      opacity:0.7;
+      transform:rotate(3deg);
+    }
+    
+    .area-item.drag-over{
+      border:2px dashed var(--blue);
+      background:#f0f7ff;
+    }
+    
+    .area-icon{
+      font-size:24px;
+      min-width:40px;
+      text-align:center;
+    }
+    
+    .area-name{
+      flex:1;
+      font-size:16px;
+      font-weight:600;
+      color:#04263a;
+    }
+    
+    .area-actions{
+      display:flex;
+      gap:8px;
+    }
+    
+    .open-area-btn{
+      background:var(--blue);
+      color:white;
+      border:none;
+      border-radius:8px;
+      padding:10px 15px;
+      cursor:pointer;
+      font-size:14px;
+      font-weight:600;
+    }
+    
+    .delete-area-btn{
+      background:#fee2e2;
+      color:#dc2626;
+      border:1px solid #fecaca;
+      border-radius:8px;
+      padding:10px 15px;
+      cursor:pointer;
+      font-size:14px;
+      min-width:44px;
+      font-weight:600;
+    }
+    
+    /* NOVA ÁREA */
+    .add-section-title{
+      font-size:18px;
+      color:var(--blue);
+      font-weight:bold;
+      margin-bottom:15px;
+      width:100%;
+      text-align:center;
+    }
+    
+    .new-area-input{
+      width:100%;
+      padding:15px;
+      border-radius:10px;
+      border:2px solid #dbeafe;
+      font-size:16px;
+      margin-bottom:15px;
+      background:white;
+    }
+    
+    .add-btn-mobile{
+      padding:18px;
+      font-size:18px;
+      font-weight:bold;
+      border-radius:12px;
+      background:var(--blue);
+      color:white;
+      border:none;
+      cursor:pointer;
+      width:100%;
+      margin:10px 0;
+    }
+    
+    /* MATÉRIAS - DRAG & DROP */
+    .materia-item{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding:15px;
+      border-radius:12px;
+      border:1px solid #e6f0ff;
+      background:white;
+      margin-bottom:12px;
+      width:100%;
+      cursor:grab;
+      transition:all 0.2s ease;
+      touch-action:pan-y;
+      user-select:none;
+      -webkit-user-select:none;
+    }
+    
+    .materia-item:active{
+      cursor:grabbing;
+      transform:scale(1.02);
+      box-shadow:0 6px 20px rgba(9,30,66,0.15);
+    }
+    
+    .materia-item.dragging{
+      opacity:0.7;
+      transform:rotate(3deg);
+    }
+    
+    .materia-item.drag-over{
+      border:2px dashed var(--blue);
+      background:#f0f7ff;
+    }
+    
+    .materia-icon{
+      font-size:24px;
+      min-width:40px;
+      text-align:center;
+    }
+    
+    .materia-name{
+      flex:1;
+      font-size:16px;
+      font-weight:600;
+      color:#04263a;
+    }
+    
+    .materia-actions{
+      display:flex;
+      gap:8px;
+    }
+    
+    .open-materia-btn{
+      background:var(--blue);
+      color:white;
+      border:none;
+      border-radius:8px;
+      padding:10px 15px;
+      cursor:pointer;
+      font-size:14px;
+      font-weight:600;
+    }
+    
+    .delete-materia-btn{
+      background:#fee2e2;
+      color:#dc2626;
+      border:1px solid #fecaca;
+      border-radius:8px;
+      padding:10px 15px;
+      cursor:pointer;
+      font-size:14px;
+      min-width:44px;
+      font-weight:600;
+    }
+    
+    /* SEÇÃO DE NOTAS - LAYOUT OTIMIZADO */
+    .notes-section{
+      margin-top:20px;
+      width:100%;
+    }
+    
+    .notes-title{
+      font-weight:bold;
+      color:var(--blue);
+      font-size:18px;
+      margin-bottom:15px;
+      text-align:center;
+    }
+    
+    /* CAMPO DE DIGITAÇÃO DE NOTAS */
+    .notes-input-container{
+      background:white;
+      border:2px solid #e6f0ff;
+      border-radius:12px;
+      padding:15px;
+      margin-bottom:15px;
+    }
+    
+    .notes-textarea{
+      width:100%;
+      min-height:120px;
+      border:none;
+      resize:vertical;
+      font-family:inherit;
+      font-size:16px;
+      line-height:1.5;
+      outline:none;
+    }
+    
+    /* BOTÕES DE AÇÃO DAS NOTAS - NO TOPO */
+    .notes-actions-top{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      margin-bottom:15px;
+      width:100%;
+    }
+    
+    .save-notes-btn{
+      background:var(--blue);
+      color:white;
+      border:none;
+      padding:16px;
+      border-radius:10px;
+      cursor:pointer;
+      font-size:16px;
+      font-weight:bold;
+      width:100%;
+    }
+    
+    .clear-notes-btn{
+      background:#fee2e2;
+      color:#dc2626;
+      border:2px solid #fecaca;
+      padding:16px;
+      border-radius:10px;
+      cursor:pointer;
+      font-size:16px;
+      width:100%;
+    }
+    
+    /* ÁREA DE VISUALIZAÇÃO DAS NOTAS SALVAS */
+    .saved-notes-section{
+      background:var(--light);
+      border-radius:12px;
+      border:2px solid #d1e3ff;
+      padding:15px;
+      margin-top:10px;
+    }
+    
+    .saved-notes-title{
+      font-weight:bold;
+      color:var(--blue);
+      margin-bottom:15px;
+      font-size:16px;
+      text-align:center;
+    }
+    
+    .saved-notes-container{
+      background:white;
+      border-radius:10px;
+      border:2px solid #e6f0ff;
+      padding:15px;
+      max-height:400px;
+      overflow-y:auto;
+      -webkit-overflow-scrolling:touch;
+    }
+    
+    /* BARRA DE ROLAGEM ESPESSA PARA CELULAR */
+    .saved-notes-container::-webkit-scrollbar{
+      width:15px;
+    }
+    
+    .saved-notes-container::-webkit-scrollbar-track{
+      background:#f8fbff;
+      border-radius:8px;
+      border:1px solid #e6f0ff;
+    }
+    
+    .saved-notes-container::-webkit-scrollbar-thumb{
+      background:var(--blue);
+      border-radius:8px;
+      border:3px solid #f8fbff;
+    }
+    
+    .saved-notes-list{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      min-height:50px;
+    }
+    
+    /* NOTAS SALVAS INDIVIDUAIS - DRAG & DROP */
+    .saved-note-item{
+      background:#f8fbff;
+      padding:15px;
+      border-radius:10px;
+      border:2px solid #e6f0ff;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      cursor:grab;
+      transition:all 0.2s ease;
+      touch-action:pan-y;
+      user-select:none;
+      -webkit-user-select:none;
+    }
+    
+    .saved-note-item:active{
+      cursor:grabbing;
+      transform:scale(1.02);
+      box-shadow:0 6px 20px rgba(9,30,66,0.15);
+    }
+    
+    .saved-note-item.dragging{
+      opacity:0.7;
+      transform:rotate(3deg);
+    }
+    
+    .saved-note-item.drag-over{
+      border:2px dashed var(--blue);
+      background:#f0f7ff;
+    }
+    
+    .saved-note-content{
+      white-space:pre-wrap;
+      line-height:1.5;
+      font-size:15px;
+      min-height:20px;
+      padding:12px;
+      border:1px solid #e6f0ff;
+      border-radius:8px;
+      background:white;
+      cursor:text;
+      user-select:text;
+      -webkit-user-select:text;
+    }
+    
+    .saved-note-content:focus{
+      outline:none;
+      border-color:var(--blue);
+      background:#ffffcc;
+    }
+    
+    .saved-note-actions{
+      display:flex;
+      justify-content:flex-end;
+      gap:10px;
+    }
+    
+    .delete-note-btn{
+      background:#fee2e2;
+      color:#dc2626;
+      border:1px solid #fecaca;
+      border-radius:8px;
+      padding:10px 15px;
+      cursor:pointer;
+      font-size:14px;
+      min-width:44px;
+      font-weight:600;
+    }
+    
+    .no-notes-message{
+      color:var(--muted);
+      font-style:italic;
+      text-align:center;
+      padding:40px 20px;
+      font-size:15px;
+      background:white;
+      border-radius:8px;
+      border:2px dashed #e6f0ff;
+    }
+    
+    /* PÁGINAS */
+    .page{
+      display:none;
+      position:fixed;
+      top:0;
+      left:0;
+      width:100%;
+      height:100%;
+      background:white;
+      z-index:1000;
+      overflow-y:auto;
+    }
+    
+    .page-header{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding:15px;
+      background:var(--light);
+      border-bottom:2px solid #d1e3ff;
+    }
+    
+    .back-btn{
+      background:var(--blue);
+      color:white;
+      border:none;
+      border-radius:8px;
+      padding:10px 15px;
+      cursor:pointer;
+      font-size:14px;
+      font-weight:600;
+    }
+    
+    .page-title{
+      flex:1;
+      font-size:18px;
+      font-weight:bold;
+      color:var(--blue);
+      text-align:center;
+    }
+    
+    /* CORES PARA ÁREAS E MATÉRIAS */
+    .area-color-1{background-color:#ffebee;border-left:6px solid #f44336;}
+    .area-color-2{background-color:#e8f5e9;border-left:6px solid #4caf50;}
+    .area-color-3{background-color:#e3f2fd;border-left:6px solid #2196f3;}
+    .area-color-4{background-color:#fff3e0;border-left:6px solid #ff9800;}
+    .area-color-5{background-color:#f3e5f5;border-left:6px solid #9c27b0;}
+    .area-color-6{background-color:#e0f2f1;border-left:6px solid #009688;}
+    
+    .materia-color-1{background-color:#ffebee;border-left:6px solid #f44336;}
+    .materia-color-2{background-color:#e8f5e9;border-left:6px solid #4caf50;}
+    .materia-color-3{background-color:#e3f2fd;border-left:6px solid #2196f3;}
+    .materia-color-4{background-color:#fff3e0;border-left:6px solid #ff9800;}
+    .materia-color-5{background-color:#f3e5f5;border-left:6px solid #9c27b0;}
+    .materia-color-6{background-color:#e0f2f1;border-left:6px solid #009688;}
+    
+    /* ESTADOS DE FOCO */
+    .btn:active, .open-area-btn:active, .open-materia-btn:active{
+      transform:scale(0.98);
+    }
+    
+    input:focus, textarea:focus{
+      outline:none;
+      border-color:var(--blue);
+      box-shadow:0 0 0 3px rgba(11,99,214,0.1);
+    }
+    
+    /* CONTAINERS COM SCROLL */
+    #areasList, #materiasList{
+      max-height:60vh;
+      overflow-y:auto;
+      -webkit-overflow-scrolling:touch;
+      padding-right:5px;
+    }
+    
+    #areasList::-webkit-scrollbar, #materiasList::-webkit-scrollbar{
+      width:8px;
+    }
+    
+    #areasList::-webkit-scrollbar-track, #materiasList::-webkit-scrollbar-track{
+      background:#f8fbff;
+      border-radius:4px;
+    }
+    
+    #areasList::-webkit-scrollbar-thumb, #materiasList::-webkit-scrollbar-thumb{
+      background:var(--blue);
+      border-radius:4px;
+    }
+    
+    /* ÍCONES DIFERENTES */
+    .area-icon.health{color:#f44336;}
+    .area-icon.work{color:#2196f3;}
+    .area-icon.study{color:#ff9800;}
+    .area-icon.family{color:#4caf50;}
+    .area-icon.finance{color:#9c27b0;}
+    .area-icon.personal{color:#009688;}
+    .area-icon.social{color:#795548;}
+    .area-icon.spiritual{color:#607d8b;}
+    
+    .materia-icon.math{color:#f44336;}
+    .materia-icon.portuguese{color:#2196f3;}
+    .materia-icon.history{color:#ff9800;}
+    .materia-icon.geography{color:#4caf50;}
+    .materia-icon.science{color:#9c27b0;}
+    .materia-icon.english{color:#009688;}
+    .materia-icon.philosophy{color:#795548;}
+    .materia-icon.physics{color:#607d8b;}
+    .materia-icon.chemistry{color:#e91e63;}
+    .materia-icon.biology{color:#8bc34a;}
+  </style>
+</head>
+<body>
+  <!-- PÁGINA 1: ÁREAS DA VIDA -->
+  <div class="page" id="page1" style="display:block;">
+    <div class="app">
+      <!-- CABEÇALHO SIMPLIFICADO -->
+      <header>
+        <h1>🌱 Áreas da Vida</h1>
+      </header>
+
+      <!-- LISTA DE ÁREAS -->
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:15px;">
+          <strong style="font-size:16px;">Minhas Áreas</strong>
+          <div style="font-size:12px;color:var(--muted);text-align:right;">
+            🟰 Arraste para ordenar
+          </div>
+        </div>
+
+        <div id="areasList"></div>
+
+        <div style="margin-top:20px; padding-top:15px; border-top: 2px solid #e6f0ff;"></div>
+
+        <!-- NOVA ÁREA -->
+        <div style="margin-top:15px;">
+          <div class="add-section-title">Adicionar Área</div>
+          
+          <input id="newAreaName" placeholder="Ex: Saúde, Trabalho, Estudos..." class="new-area-input">
+          
+          <button id="addAreaBtn" class="add-btn-mobile">➕ Adicionar Área</button>
+        </div>
+      </div>
+
+      <!-- INSTRUÇÕES -->
+      <div class="card">
+        <strong style="font-size:16px;display:block;text-align:center;margin-bottom:15px;">🎯 Como Usar</strong>
+        <div style="font-size:14px;line-height:1.5;color:var(--muted);">
+          <p>➡️ <strong>Adicione áreas</strong> da sua vida (Saúde, Trabalho, Estudos, etc.)</p>
+          <p>➡️ <strong>Organize</strong> arrastando as áreas para a ordem de prioridade</p>
+          <p>➡️ <strong>Clique em "Abrir"</strong> para gerenciar as matérias de cada área</p>
+          <p>➡️ <strong>Dentro de cada área</strong> você pode adicionar matérias e anotações</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PÁGINA 2: MATÉRIAS (DENTRO DE UMA ÁREA) -->
+  <div class="page" id="page2">
+    <div class="page-header">
+      <button class="back-btn" id="backToAreasBtn">← Voltar</button>
+      <div class="page-title" id="areaTitle">Área</div>
+    </div>
+    
+    <div class="app">
+      <!-- LISTA DE MATÉRIAS -->
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:15px;">
+          <strong style="font-size:16px;">Matérias</strong>
+          <div style="font-size:12px;color:var(--muted);text-align:right;">
+            🟰 Arraste para ordenar
+          </div>
+        </div>
+
+        <div id="materiasList"></div>
+
+        <div style="margin-top:20px; padding-top:15px; border-top: 2px solid #e6f0ff;"></div>
+
+        <!-- NOVA MATÉRIA -->
+        <div style="margin-top:15px;">
+          <div class="add-section-title">Adicionar Matéria</div>
+          
+          <input id="newMateriaName" placeholder="Nome da matéria" class="new-area-input">
+          
+          <button id="addMateriaBtn" class="add-btn-mobile">➕ Adicionar Matéria</button>
+        </div>
+      </div>
+
+      <!-- INSTRUÇÕES -->
+      <div class="card">
+        <strong style="font-size:16px;display:block;text-align:center;margin-bottom:15px;">📝 Como Usar</strong>
+        <div style="font-size:14px;line-height:1.5;color:var(--muted);">
+          <p>➡️ <strong>Adicione matérias</strong> relacionadas a esta área</p>
+          <p>➡️ <strong>Organize</strong> arrastando as matérias para a ordem desejada</p>
+          <p>➡️ <strong>Clique em "Abrir"</strong> para acessar as anotações de cada matéria</p>
+          <p>➡️ <strong>Salve suas notas</strong> e organize-as dentro de cada matéria</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PÁGINA 3: ANOTAÇÕES (DENTRO DE UMA MATÉRIA) -->
+  <div class="page" id="page3">
+    <div class="page-header">
+      <button class="back-btn" id="backToMateriasBtn">← Voltar</button>
+      <div class="page-title" id="materiaTitle">Matéria</div>
+    </div>
+    
+    <div class="app">
+      <!-- NOTAS - SEÇÃO REORGANIZADA -->
+      <div class="card notes-section">
+        <div class="notes-title" id="notesTitle">📝 Anotações</div>
+        
+        <!-- BOTÕES NO TOPO - SEMPRE VISÍVEIS -->
+        <div class="notes-actions-top">
+          <button class="save-notes-btn" id="saveNotesBtn">💾 Salvar Notas</button>
+          <button class="clear-notes-btn" id="clearCurrentNotesBtn">🗑️ Apagar Rascunho</button>
+        </div>
+        
+        <!-- CAMPO DE DIGITAÇÃO -->
+        <div class="notes-input-container">
+          <textarea 
+            id="notesTextarea" 
+            class="notes-textarea" 
+            placeholder="Digite suas anotações aqui..."
+          ></textarea>
+        </div>
+        
+        <!-- ÁREA DE NOTAS SALVAS - APÓS SALVAR APARECE AQUI -->
+        <div class="saved-notes-section">
+          <div class="saved-notes-title">📋 Anotações Salvas 🟰 Arraste para ordenar</div>
+          <div class="saved-notes-container">
+            <div id="savedNotesList" class="saved-notes-list">
+              <div class="no-notes-message">Nenhuma anotação salva ainda</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =============================================
+    // VARIÁVEIS GLOBAIS E ELEMENTOS
+    // =============================================
+    
+    // Elementos das páginas
+    const page1 = document.getElementById('page1');
+    const page2 = document.getElementById('page2');
+    const page3 = document.getElementById('page3');
+    
+    // Elementos da Página 1 (Áreas)
+    const areasList = document.getElementById('areasList');
+    const newAreaName = document.getElementById('newAreaName');
+    const addAreaBtn = document.getElementById('addAreaBtn');
+    const areaTitle = document.getElementById('areaTitle');
+    
+    // Elementos da Página 2 (Matérias)
+    const materiasList = document.getElementById('materiasList');
+    const newMateriaName = document.getElementById('newMateriaName');
+    const addMateriaBtn = document.getElementById('addMateriaBtn');
+    const backToAreasBtn = document.getElementById('backToAreasBtn');
+    
+    // Elementos da Página 3 (Anotações)
+    const materiaTitle = document.getElementById('materiaTitle');
+    const notesTitle = document.getElementById('notesTitle');
+    const notesTextarea = document.getElementById('notesTextarea');
+    const saveNotesBtn = document.getElementById('saveNotesBtn');
+    const clearCurrentNotesBtn = document.getElementById('clearCurrentNotesBtn');
+    const savedNotesList = document.getElementById('savedNotesList');
+    const backToMateriasBtn = document.getElementById('backToMateriasBtn');
+    
+    // Variáveis globais
+    let areas = [];
+    let currentAreaId = null;
+    let currentMateriaId = null;
+    let draggedArea = null;
+    let draggedMateria = null;
+    let draggedNote = null;
+
+    // =============================================
+    // DADOS E ÍCONES
+    // =============================================
+    
+    // Ícones para Áreas da Vida
+    const areaIcons = [
+      { icon: '💪', class: 'health', name: 'Saúde' },
+      { icon: '💼', class: 'work', name: 'Trabalho' },
+      { icon: '📚', class: 'study', name: 'Estudos' },
+      { icon: '👨‍👩‍👧‍👦', class: 'family', name: 'Família' },
+      { icon: '💰', class: 'finance', name: 'Finanças' },
+      { icon: '🎯', class: 'personal', name: 'Pessoal' },
+      { icon: '👥', class: 'social', name: 'Social' },
+      { icon: '🧘', class: 'spiritual', name: 'Espiritual' }
+    ];
+
+    // Ícones para Matérias
+    const materiaIcons = [
+      { icon: '📐', class: 'math', name: 'Matemática' },
+      { icon: '📚', class: 'portuguese', name: 'Português' },
+      { icon: '📜', class: 'history', name: 'História' },
+      { icon: '🌍', class: 'geography', name: 'Geografia' },
+      { icon: '🔬', class: 'science', name: 'Ciências' },
+      { icon: '🔤', class: 'english', name: 'Inglês' },
+      { icon: '💭', class: 'philosophy', name: 'Filosofia' },
+      { icon: '⚛️', class: 'physics', name: 'Física' },
+      { icon: '🧪', class: 'chemistry', name: 'Química' },
+      { icon: '🌱', class: 'biology', name: 'Biologia' }
+    ];
+
+    // =============================================
+    // FUNÇÕES PRINCIPAIS - PÁGINA 1 (ÁREAS)
+    // =============================================
+    
+    // Encontrar ícone para área
+    function findIconForArea(areaName) {
+      const lowerName = areaName.toLowerCase();
+      
+      for (const icon of areaIcons) {
+        if (lowerName.includes(icon.name.toLowerCase()) || icon.name.toLowerCase().includes(lowerName)) {
+          return icon;
+        }
+      }
+      
+      // Ícone padrão baseado no primeiro caractere
+      const firstChar = areaName.charAt(0).toLowerCase();
+      const defaultIcons = {
+        'a': areaIcons[0], 'b': areaIcons[1], 'c': areaIcons[2],
+        'd': areaIcons[3], 'e': areaIcons[4], 'f': areaIcons[5],
+        'g': areaIcons[6], 'h': areaIcons[7], 'i': areaIcons[0],
+        'j': areaIcons[1], 'k': areaIcons[2], 'l': areaIcons[3],
+        'm': areaIcons[4], 'n': areaIcons[5], 'o': areaIcons[6],
+        'p': areaIcons[7], 'q': areaIcons[0], 'r': areaIcons[1],
+        's': areaIcons[2], 't': areaIcons[3], 'u': areaIcons[4],
+        'v': areaIcons[5], 'w': areaIcons[6], 'x': areaIcons[7],
+        'y': areaIcons[0], 'z': areaIcons[1]
+      };
+      
+      return defaultIcons[firstChar] || areaIcons[0];
+    }
+
+    // Renderizar lista de áreas
+    function renderAreasList() {
+      areasList.innerHTML = '';
+      
+      if (areas.length === 0) {
+        areasList.innerHTML = `
+          <div style="color: var(--muted); font-style: italic; text-align: center; padding: 40px 20px; background: #f8fbff; border-radius: 10px; border: 2px dashed #e6f0ff;">
+            Nenhuma área adicionada ainda.<br>
+            Use o campo abaixo para adicionar sua primeira área!
+          </div>
+        `;
+        return;
+      }
+      
+      areas.forEach((area, index) => {
+        const areaElement = document.createElement('div');
+        areaElement.className = `area-item area-color-${(index % 6) + 1}`;
+        areaElement.dataset.areaId = area.id;
+        
+        const iconInfo = findIconForArea(area.name);
+        
+        areaElement.innerHTML = `
+          <div class="area-icon ${iconInfo.class}">${iconInfo.icon}</div>
+          <div class="area-name">${escapeHtml(area.name)}</div>
+          <div class="area-actions">
+            <button class="open-area-btn" data-area-id="${area.id}">Abrir</button>
+            <button class="delete-area-btn" data-area-id="${area.id}">🗑️</button>
+          </div>
+        `;
+        
+        // Configurar botão de abrir
+        const openBtn = areaElement.querySelector('.open-area-btn');
+        openBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openAreaPage(area.id);
+        });
+        
+        // Configurar botão de apagar
+        const deleteBtn = areaElement.querySelector('.delete-area-btn');
+        deleteBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          deleteArea(area.id);
+        });
+        
+        areasList.appendChild(areaElement);
+      });
+      
+      // Inicializar drag & drop
+      setTimeout(initAreasDragAndDrop, 100);
+    }
+
+    // Drag & Drop para áreas
+    function initAreasDragAndDrop() {
+      const areaElements = areasList.querySelectorAll('.area-item');
+      
+      areaElements.forEach((areaEl) => {
+        areaEl.setAttribute('draggable', 'true');
+        
+        areaEl.addEventListener('dragstart', (e) => {
+          draggedArea = areaEl;
+          areaEl.classList.add('dragging');
+          e.dataTransfer.effectAllowed = 'move';
+        });
+        
+        areaEl.addEventListener('dragend', () => {
+          areaEl.classList.remove('dragging');
+          draggedArea = null;
+          areaElements.forEach(el => el.classList.remove('drag-over'));
+        });
+        
+        areaEl.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          if (draggedArea && draggedArea !== areaEl) {
+            areaEl.classList.add('drag-over');
+          }
+        });
+        
+        areaEl.addEventListener('dragenter', (e) => {
+          e.preventDefault();
+          if (draggedArea && draggedArea !== areaEl) {
+            areaEl.classList.add('drag-over');
+          }
+        });
+        
+        areaEl.addEventListener('dragleave', () => {
+          areaEl.classList.remove('drag-over');
+        });
+        
+        areaEl.addEventListener('drop', (e) => {
+          e.preventDefault();
+          areaEl.classList.remove('drag-over');
+          
+          if (draggedArea && draggedArea !== areaEl) {
+            const fromIndex = Array.from(areasList.children).indexOf(draggedArea);
+            const toIndex = Array.from(areasList.children).indexOf(areaEl);
+            
+            if (fromIndex !== -1 && toIndex !== -1) {
+              // Reordenar o array de áreas
+              const [movedArea] = areas.splice(fromIndex, 1);
+              areas.splice(toIndex, 0, movedArea);
+              
+              // Reordenar os elementos no DOM
+              if (fromIndex < toIndex) {
+                areaEl.parentNode.insertBefore(draggedArea, areaEl.nextSibling);
+              } else {
+                areaEl.parentNode.insertBefore(draggedArea, areaEl);
+              }
+              
+              saveAreas();
+            }
+          }
+        });
+      });
+    }
+
+    // Adicionar nova área
+    function addArea() {
+      const areaName = newAreaName.value.trim();
+      
+      if (!areaName) {
+        alert('🎯 Por favor, digite o nome da área!');
+        newAreaName.focus();
+        return;
+      }
+      
+      // Verificar se já existe área com mesmo nome
+      if (areas.some(a => a.name.toLowerCase() === areaName.toLowerCase())) {
+        alert('⚠️ Já existe uma área com este nome!');
+        newAreaName.focus();
+        return;
+      }
+      
+      const novaArea = {
+        id: 'area_' + Date.now(),
+        name: areaName,
+        materias: [],
+        createdAt: new Date().toLocaleString('pt-BR'),
+        order: areas.length
+      };
+      
+      areas.unshift(novaArea);
+      newAreaName.value = '';
+      renderAreasList();
+      saveAreas();
+      
+      alert(`✅ Área "${areaName}" adicionada com sucesso!`);
+    }
+
+    // Apagar área
+    function deleteArea(areaId) {
+      const area = areas.find(a => a.id === areaId);
+      if (!area) return;
+      
+      if (!confirm(`Tem certeza que deseja apagar a área "${area.name}"?\nTodas as matérias e anotações serão perdidas.`)) {
+        return;
+      }
+      
+      areas = areas.filter(a => a.id !== areaId);
+      renderAreasList();
+      saveAreas();
+      
+      alert(`🗑️ Área "${area.name}" removida com sucesso!`);
+    }
+
+    // Abrir página da área (ir para Página 2)
+    function openAreaPage(areaId) {
+      const area = areas.find(a => a.id === areaId);
+      if (!area) return;
+      
+      currentAreaId = areaId;
+      areaTitle.textContent = area.name;
+      
+      // Ir para Página 2
+      page1.style.display = 'none';
+      page2.style.display = 'block';
+      
+      // Carregar matérias da área
+      renderMateriasList();
+    }
+
+    // =============================================
+    // FUNÇÕES PRINCIPAIS - PÁGINA 2 (MATÉRIAS)
+    // =============================================
+    
+    // Encontrar ícone para matéria
+    function findIconForMateria(materiaName) {
+      const lowerName = materiaName.toLowerCase();
+      
+      for (const icon of materiaIcons) {
+        if (lowerName.includes(icon.name.toLowerCase()) || icon.name.toLowerCase().includes(lowerName)) {
+          return icon;
+        }
+      }
+      
+      // Ícone padrão
+      const firstChar = materiaName.charAt(0).toLowerCase();
+      const defaultIcons = {
+        'a': materiaIcons[0], 'b': materiaIcons[1], 'c': materiaIcons[2],
+        'd': materiaIcons[3], 'e': materiaIcons[4], 'f': materiaIcons[5],
+        'g': materiaIcons[6], 'h': materiaIcons[7], 'i': materiaIcons[8],
+        'j': materiaIcons[9], 'k': materiaIcons[0], 'l': materiaIcons[1],
+        'm': materiaIcons[2], 'n': materiaIcons[3], 'o': materiaIcons[4],
+        'p': materiaIcons[5], 'q': materiaIcons[6], 'r': materiaIcons[7],
+        's': materiaIcons[8], 't': materiaIcons[9], 'u': materiaIcons[0],
+        'v': materiaIcons[1], 'w': materiaIcons[2], 'x': materiaIcons[3],
+        'y': materiaIcons[4], 'z': materiaIcons[5]
+      };
+      
+      return defaultIcons[firstChar] || materiaIcons[0];
+    }
+
+    // Renderizar lista de matérias
+    function renderMateriasList() {
+      const area = areas.find(a => a.id === currentAreaId);
+      if (!area) return;
+      
+      materiasList.innerHTML = '';
+      
+      if (area.materias.length === 0) {
+        materiasList.innerHTML = `
+          <div style="color: var(--muted); font-style: italic; text-align: center; padding: 40px 20px; background: #f8fbff; border-radius: 10px; border: 2px dashed #e6f0ff;">
+            Nenhuma matéria adicionada ainda.<br>
+            Use o campo abaixo para adicionar sua primeira matéria!
+          </div>
+        `;
+        return;
+      }
+      
+      area.materias.forEach((materia, index) => {
+        const materiaElement = document.createElement('div');
+        materiaElement.className = `materia-item materia-color-${(index % 6) + 1}`;
+        materiaElement.dataset.materiaId = materia.id;
+        
+        const iconInfo = findIconForMateria(materia.name);
+        
+        materiaElement.innerHTML = `
+          <div class="materia-icon ${iconInfo.class}">${iconInfo.icon}</div>
+          <div class="materia-name">${escapeHtml(materia.name)}</div>
+          <div class="materia-actions">
+            <button class="open-materia-btn" data-materia-id="${materia.id}">Abrir</button>
+            <button class="delete-materia-btn" data-materia-id="${materia.id}">🗑️</button>
+          </div>
+        `;
+        
+        // Configurar botão de abrir
+        const openBtn = materiaElement.querySelector('.open-materia-btn');
+        openBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openMateriaPage(materia.id);
+        });
+        
+        // Configurar botão de apagar
+        const deleteBtn = materiaElement.querySelector('.delete-materia-btn');
+        deleteBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          deleteMateria(materia.id);
+        });
+        
+        materiasList.appendChild(materiaElement);
+      });
+      
+      // Inicializar drag & drop
+      setTimeout(initMateriasDragAndDrop, 100);
+    }
+
+    // Drag & Drop para matérias
+    function initMateriasDragAndDrop() {
+      const area = areas.find(a => a.id === currentAreaId);
+      if (!area) return;
+      
+      const materiaElements = materiasList.querySelectorAll('.materia-item');
+      
+      materiaElements.forEach((materiaEl) => {
+        materiaEl.setAttribute('draggable', 'true');
+        
+        materiaEl.addEventListener('dragstart', (e) => {
+          draggedMateria = materiaEl;
+          materiaEl.classList.add('dragging');
+          e.dataTransfer.effectAllowed = 'move';
+        });
+        
+        materiaEl.addEventListener('dragend', () => {
+          materiaEl.classList.remove('dragging');
+          draggedMateria = null;
+          materiaElements.forEach(el => el.classList.remove('drag-over'));
+        });
+        
+        materiaEl.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          if (draggedMateria && draggedMateria !== materiaEl) {
+            materiaEl.classList.add('drag-over');
+          }
+        });
+        
+        materiaEl.addEventListener('dragenter', (e) => {
+          e.preventDefault();
+          if (draggedMateria && draggedMateria !== materiaEl) {
+            materiaEl.classList.add('drag-over');
+          }
+        });
+        
+        materiaEl.addEventListener('dragleave', () => {
+          materiaEl.classList.remove('drag-over');
+        });
+        
+        materiaEl.addEventListener('drop', (e) => {
+          e.preventDefault();
+          materiaEl.classList.remove('drag-over');
+          
+          if (draggedMateria && draggedMateria !== materiaEl) {
+            const fromIndex = Array.from(materiasList.children).indexOf(draggedMateria);
+            const toIndex = Array.from(materiasList.children).indexOf(materiaEl);
+            
+            if (fromIndex !== -1 && toIndex !== -1) {
+              // Reordenar o array de matérias
+              const [movedMateria] = area.materias.splice(fromIndex, 1);
+              area.materias.splice(toIndex, 0, movedMateria);
+              
+              // Reordenar os elementos no DOM
+              if (fromIndex < toIndex) {
+                materiaEl.parentNode.insertBefore(draggedMateria, materiaEl.nextSibling);
+              } else {
+                materiaEl.parentNode.insertBefore(draggedMateria, materiaEl);
+              }
+              
+              saveAreas();
+            }
+          }
+        });
+      });
+    }
+
+    // Adicionar nova matéria
+    function addMateria() {
+      const area = areas.find(a => a.id === currentAreaId);
+      if (!area) return;
+      
+      const materiaName = newMateriaName.value.trim();
+      
+      if (!materiaName) {
+        alert('📝 Por favor, digite o nome da matéria!');
+        newMateriaName.focus();
+        return;
+      }
+      
+      // Verificar se já existe matéria com mesmo nome
+      if (area.materias.some(m => m.name.toLowerCase() === materiaName.toLowerCase())) {
+        alert('⚠️ Já existe uma matéria com este nome!');
+        newMateriaName.focus();
+        return;
+      }
+      
+      const novaMateria = {
+        id: 'materia_' + Date.now(),
+        name: materiaName,
+        notes: [],
+        createdAt: new Date().toLocaleString('pt-BR'),
+        order: area.materias.length
+      };
+      
+      area.materias.unshift(novaMateria);
+      newMateriaName.value = '';
+      renderMateriasList();
+      saveAreas();
+      
+      alert(`✅ Matéria "${materiaName}" adicionada com sucesso!`);
+    }
+
+    // Apagar matéria
+    function deleteMateria(materiaId) {
+      const area = areas.find(a => a.id === currentAreaId);
+      if (!area) return;
+      
+      const materia = area.materias.find(m => m.id === materiaId);
+      if (!materia) return;
+      
+      if (!confirm(`Tem certeza que deseja apagar a matéria "${materia.name}"?\nTodas as anotações serão perdidas.`)) {
+        return;
+      }
+      
+      area.materias = area.materias.filter(m => m.id !== materiaId);
+      renderMateriasList();
+      saveAreas();
+      
+      alert(`🗑️ Matéria "${materia.name}" removida com sucesso!`);
+    }
+
+    // Abrir página da matéria (ir para Página 3)
+    function openMateriaPage(materiaId) {
+      const area = areas.find(a => a.id === currentAreaId);
+      if (!area) return;
+      
+      const materia = area.materias.find(m => m.id === materiaId);
+      if (!materia) return;
+      
+      currentMateriaId = materiaId;
+      materiaTitle.textContent = materia.name;
+      notesTitle.textContent = `📝 Anotações - ${materia.name}`;
+      
+      // Atualizar placeholder do textarea
+      notesTextarea.placeholder = `Digite suas anotações sobre ${materia.name} aqui...`;
+      
+      // Ir para Página 3
+      page2.style.display = 'none';
+      page3.style.display = 'block';
+      
+      // Carregar notas da matéria
+      updateMateriaNotesDisplay();
+    }
+
+    // =============================================
+    // FUNÇÕES PRINCIPAIS - PÁGINA 3 (ANOTAÇÕES)
+    // =============================================
+    
+    // Atualizar visualização das notas
+    function updateMateriaNotesDisplay() {
+      const area = areas.find(a => a.id === currentAreaId);
+      if (!area) return;
+      
+      const materia = area.materias.find(m => m.id === currentMateriaId);
+      if (!materia) return;
+      
+      savedNotesList.innerHTML = '';
+      
+      if (materia.notes.length === 0) {
+        savedNotesList.innerHTML = '<div class="no-notes-message">Nenhuma anotação salva ainda</div>';
+        return;
+      }
+      
+      // Ordenar notas pela ordem salva
+      materia.notes.sort((a, b) => (a.order || 0) - (b.order || 0));
+      
+      // Criar elemento para cada nota
+      materia.notes.forEach((note) => {
+        const noteElement = document.createElement('div');
+        noteElement.className = 'saved-note-item';
+        noteElement.dataset.noteId = note.id;
+        
+        noteElement.innerHTML = `
+          <div 
+            class="saved-note-content" 
+            contenteditable="true"
+            data-note-id="${note.id}"
+          >${escapeHtml(note.content)}</div>
+          <div class="saved-note-actions">
+            <button class="delete-note-btn" data-note-id="${note.id}">🗑️ Apagar Anotação</button>
+          </div>
+        `;
+        
+        // Configurar edição da nota
+        const contentEditable = noteElement.querySelector('.saved-note-content');
+        contentEditable.addEventListener('blur', (e) => {
+          const newContent = e.target.textContent || '';
+          if (newContent.trim() !== note.content) {
+            updateMateriaNoteContent(note.id, newContent);
+          }
+        });
+        
+        contentEditable.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            contentEditable.blur();
+          }
+        });
+        
+        // Configurar botão de apagar
+        const deleteBtn = noteElement.querySelector('.delete-note-btn');
+        deleteBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          deleteMateriaNote(note.id);
+        });
+        
+        savedNotesList.appendChild(noteElement);
+      });
+      
+      // Inicializar drag & drop para as notas
+      setTimeout(initMateriaNotesDragAndDrop, 100);
+    }
+
+    // Drag & Drop para notas
+    function initMateriaNotesDragAndDrop() {
+      const area = areas.find(a => a.id === currentAreaId);
+      if (!area) return;
+      
+      const materia = area.materias.find(m => m.id === currentMateriaId);
+      if (!materia) return;
+      
+      const noteElements = savedNotesList.querySelectorAll('.saved-note-item');
+      
+      noteElements.forEach((noteEl) => {
+        noteEl.setAttribute('draggable', 'true');
+        
+        noteEl.addEventListener('dragstart', (e) => {
+          draggedNote = noteEl;
+          noteEl.classList.add('dragging');
+          e.dataTransfer.effectAllowed = 'move';
+        });
+        
+        noteEl.addEventListener('dragend', () => {
+          noteEl.classList.remove('dragging');
+          draggedNote = null;
+          noteElements.forEach(el => el.classList.remove('drag-over'));
+        });
+        
+        noteEl.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          if (draggedNote && draggedNote !== noteEl) {
+            noteEl.classList.add('drag-over');
+          }
+        });
+        
+        noteEl.addEventListener('dragenter', (e) => {
+          e.preventDefault();
+          if (draggedNote && draggedNote !== noteEl) {
+            noteEl.classList.add('drag-over');
+          }
+        });
+        
+        noteEl.addEventListener('dragleave', () => {
+          noteEl.classList.remove('drag-over');
+        });
+        
+        noteEl.addEventListener('drop', (e) => {
+          e.preventDefault();
+          noteEl.classList.remove('drag-over');
+          
+          if (draggedNote && draggedNote !== noteEl) {
+            const draggedNoteId = draggedNote.dataset.noteId;
+            const targetNoteId = noteEl.dataset.noteId;
+            
+            const draggedIndex = materia.notes.findIndex(note => note.id === draggedNoteId);
+            const targetIndex = materia.notes.findIndex(note => note.id === targetNoteId);
+            
+            if (draggedIndex !== -1 && targetIndex !== -1) {
+              // Reordenar o array de notas
+              const [movedNote] = materia.notes.splice(draggedIndex, 1);
+              materia.notes.splice(targetIndex, 0, movedNote);
+              
+              // Atualizar a ordem
+              materia.notes.forEach((note, index) => {
+                note.order = index;
+              });
+              
+              saveAreas();
+              
+              // Reordenar os elementos no DOM
+              if (draggedIndex < targetIndex) {
+                noteEl.parentNode.insertBefore(draggedNote, noteEl.nextSibling);
+              } else {
+                noteEl.parentNode.insertBefore(draggedNote, noteEl);
+              }
+              
+              alert('📝 Ordem das anotações atualizada!');
+            }
+          }
+        });
+      });
+    }
+
+    // Salvar notas da matéria
+    function saveMateriaNotes() {
+      const area = areas.find(a => a.id === currentAreaId);
+      if (!area) return;
+      
+      const materia = area.materias.find(m => m.id === currentMateriaId);
+      if (!materia) return;
+      
+      const notesContent = notesTextarea.value.trim();
+      
+      if (!notesContent) {
+        alert('📝 Por favor, digite algo nas anotações antes de salvar!');
+        notesTextarea.focus();
+        return;
+      }
+      
+      // Criar objeto da nota
+      const notesData = {
+        id: 'note_' + Date.now(),
+        content: notesContent,
+        savedAt: new Date().toLocaleString('pt-BR'),
+        order: materia.notes.length
+      };
+      
+      // Adicionar às notas da matéria
+      materia.notes.push(notesData);
+      saveAreas();
+      
+      // Limpar campo e atualizar visualização
+      notesTextarea.value = '';
+      updateMateriaNotesDisplay();
+      
+      // Feedback visual
+      alert('✅ Anotação salva com sucesso!\n\nSua anotação agora aparece na seção "Anotações Salvas".');
+      
+      // Focar novamente no campo para nova digitação
+      notesTextarea.focus();
+    }
+
+    // Atualizar conteúdo da nota
+    function updateMateriaNoteContent(noteId, newContent) {
+      const area = areas.find(a => a.id === currentAreaId);
+      if (!area) return;
+      
+      const materia = area.materias.find(m => m.id === currentMateriaId);
+      if (!materia) return;
+      
+      const noteIndex = materia.notes.findIndex(note => note.id === noteId);
+      
+      if (noteIndex !== -1 && newContent.trim() !== '') {
+        materia.notes[noteIndex].content = newContent.trim();
+        saveAreas();
+        alert('✏️ Anotação atualizada com sucesso!');
+      }
+    }
+
+    // Apagar nota da matéria
+    function deleteMateriaNote(noteId) {
+      if (!confirm('Tem certeza que deseja apagar esta anotação?\nEsta ação não pode ser desfeita.')) {
+        return;
+      }
+      
+      const area = areas.find(a => a.id === currentAreaId);
+      if (!area) return;
+      
+      const materia = area.materias.find(m => m.id === currentMateriaId);
+      if (!materia) return;
+      
+      materia.notes = materia.notes.filter(note => note.id !== noteId);
+      saveAreas();
+      updateMateriaNotesDisplay();
+      alert('🗑️ Anotação removida com sucesso!');
+    }
+
+    // Limpar rascunho da matéria
+    function clearMateriaDraft() {
+      if (!notesTextarea.value.trim()) {
+        alert('ℹ️ O campo de anotações já está vazio.');
+        return;
+      }
+      
+      if (confirm('Tem certeza que deseja apagar o rascunho atual?')) {
+        notesTextarea.value = '';
+        notesTextarea.focus();
+        alert('📝 Rascunho apagado!');
+      }
+    }
+
+    // =============================================
+    // FUNÇÕES DE PERSISTÊNCIA E UTILITÁRIOS
+    // =============================================
+    
+    // Salvar áreas no localStorage
+    function saveAreas() {
+      localStorage.setItem('organizador_areas', JSON.stringify(areas));
+    }
+
+    // Carregar áreas do localStorage
+    function loadAreas() {
+      try {
+        const areasData = localStorage.getItem('organizador_areas');
+        areas = areasData ? JSON.parse(areasData) : [];
+      } catch (e) {
+        console.error('Erro ao carregar áreas:', e);
+        areas = [];
+      }
+    }
+
+    function escapeHtml(str){ 
+      return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); 
+    }
+
+    // =============================================
+    // EVENT LISTENERS E INICIALIZAÇÃO
+    // =============================================
+    
+    // Event Listeners da Página 1
+    addAreaBtn.addEventListener('click', addArea);
+    newAreaName.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        addArea();
+      }
+    });
+
+    // Event Listeners da Página 2
+    addMateriaBtn.addEventListener('click', addMateria);
+    newMateriaName.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        addMateria();
+      }
+    });
+    backToAreasBtn.addEventListener('click', () => {
+      page2.style.display = 'none';
+      page1.style.display = 'block';
+    });
+
+    // Event Listeners da Página 3
+    saveNotesBtn.addEventListener('click', saveMateriaNotes);
+    clearCurrentNotesBtn.addEventListener('click', clearMateriaDraft);
+    backToMateriasBtn.addEventListener('click', () => {
+      page3.style.display = 'none';
+      page2.style.display = 'block';
+    });
+
+    // Inicialização
+    loadAreas();
+    renderAreasList();
+  </script>
+</body>
+</html>
